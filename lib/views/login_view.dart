@@ -2,7 +2,6 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:mynotes/firebase_options.dart';
-import 'package:mynotes/main.dart';
 
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
@@ -35,67 +34,62 @@ class _LoginViewState extends State<LoginView> {
       appBar: AppBar(
         backgroundColor: Colors.blue,
         foregroundColor: Colors.white,
-        title: const Text("Login"),
+        title: Text("Login"),
       ),
-      body: FutureBuilder(
-        future: Firebase.initializeApp(
-          options: DefaultFirebaseOptions.currentPlatform,
-        ),
-        builder: (context, snapshot) {
-          switch (snapshot.connectionState) {
-            case ConnectionState.done:
-              return Column(
-                children: [
-                  TextField(
-                    controller: _email,
-                    autocorrect: false,
-                    enableSuggestions: false,
-                    keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(
-                      hintText: "Enter your Email here...",
-                    ),
-                  ),
-                  TextField(
-                    controller: _password,
-                    obscureText: true,
-                    autocorrect: false,
-                    enableSuggestions: false,
-                    decoration: const InputDecoration(
-                      hintText: "Enter your Password here...",
-                    ),
-                  ),
-                  TextButton(
-                    style: TextButton.styleFrom(foregroundColor: Colors.blue),
-                    onPressed: () async {
-                      final email = _email.text;
-                      final password = _password.text;
+      body: Column(
+        children: [
+          TextField(
+            controller: _email,
+            autocorrect: false,
+            enableSuggestions: false,
+            keyboardType: TextInputType.emailAddress,
+            decoration: const InputDecoration(
+              hintText: "Enter your Email here...",
+            ),
+          ),
+          TextField(
+            controller: _password,
+            obscureText: true,
+            autocorrect: false,
+            enableSuggestions: false,
+            decoration: const InputDecoration(
+              hintText: "Enter your Password here...",
+            ),
+          ),
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: Colors.blue),
+            onPressed: () async {
+              final email = _email.text;
+              final password = _password.text;
 
-                      try {
-                        final UserCredential = await FirebaseAuth.instance
-                            .signInWithEmailAndPassword(
-                              email: email,
-                              password: password,
-                            );
-                        print(UserCredential);
-                      } on FirebaseAuthException catch (e) {
-                        if (e.code == "invalid-credential") {
-                          print("Invalid Credential");
-                        }
-                      } catch (e) {
-                        print("Something bad happened");
-                        print(e);
-                        print(e.runtimeType);
-                      }
-                    },
-                    child: const Text("Login"),
-                  ),
-                ],
-              );
-
-            default:
-              return const Text("Loading...");
-          }
-        },
+              try {
+                final UserCredential = await FirebaseAuth.instance
+                    .signInWithEmailAndPassword(
+                      email: email,
+                      password: password,
+                    );
+                print(UserCredential);
+              } on FirebaseAuthException catch (e) {
+                if (e.code == "invalid-credential") {
+                  print("Invalid Credential");
+                }
+              } catch (e) {
+                print("Something bad happened");
+                print(e);
+                print(e.runtimeType);
+              }
+            },
+            child: const Text("Login"),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.of(
+                context,
+              ).pushNamedAndRemoveUntil("/register/", (route) => false);
+            },
+            child: const Text("Not Registered yet? Register here!"),
+          ),
+        ],
       ),
     );
   }
