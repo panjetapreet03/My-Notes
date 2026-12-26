@@ -2,6 +2,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:mynotes/firebase_options.dart';
+import 'dart:developer' as devtools show log;
 
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
@@ -63,20 +64,21 @@ class _LoginViewState extends State<LoginView> {
               final password = _password.text;
 
               try {
+                // ignore: non_constant_identifier_names
                 final UserCredential = await FirebaseAuth.instance
                     .signInWithEmailAndPassword(
                       email: email,
                       password: password,
                     );
-                print(UserCredential);
+                Navigator.of(
+                  context,
+                ).pushNamedAndRemoveUntil("/notes/", (route) => false);
               } on FirebaseAuthException catch (e) {
                 if (e.code == "invalid-credential") {
-                  print("Invalid Credential");
+                  devtools.log("Invalid Credential");
                 }
               } catch (e) {
-                print("Something bad happened");
-                print(e);
-                print(e.runtimeType);
+                devtools.log("Something bad happened");
               }
             },
             child: const Text("Login"),

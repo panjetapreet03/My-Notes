@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'dart:developer' as devtools show log;
 
 class RegisterView extends StatefulWidget {
   const RegisterView({super.key});
@@ -65,19 +66,19 @@ class _RegisterViewState extends State<RegisterView> {
                   password: password,
                 );
 
-                print("Account created successfully!");
+                devtools.log("Account created successfully!");
               } on FirebaseAuthException catch (e) {
                 if (e.code == 'weak-password') {
-                  print("Password is too weak!");
+                  devtools.log("Password is too weak!");
                 } else if (e.code == "email-already-in-use") {
-                  print("Email already in use!");
+                  devtools.log("Email already in use!");
                 } else if (e.code == "invalid-email") {
-                  print("Invalid Email!");
+                  devtools.log("Invalid Email!");
                 } else {
-                  print("Firebase Auth Error: ${e.code}");
+                  devtools.log("Firebase Auth Error: ${e.code}");
                 }
               } catch (e) {
-                print("Other Error: $e");
+                devtools.log("Other Error: $e");
               }
             },
             child: const Text("Register"),
