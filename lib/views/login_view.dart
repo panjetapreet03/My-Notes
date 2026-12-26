@@ -5,6 +5,8 @@ import 'package:mynotes/constants/routes.dart';
 import 'package:mynotes/firebase_options.dart';
 import 'dart:developer' as devtools show log;
 
+import 'package:mynotes/utilities/show_error_dialog.dart';
+
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
 
@@ -76,10 +78,14 @@ class _LoginViewState extends State<LoginView> {
                 ).pushNamedAndRemoveUntil(notesRoute, (route) => false);
               } on FirebaseAuthException catch (e) {
                 if (e.code == "invalid-credential") {
+                  await showErrorDialog(context, "Invalid Credentials");
                   devtools.log("Invalid Credential");
+                } else {
+                  await showErrorDialog(context, 'Error: ${e.code}');
+                  devtools.log("Something bad happened");
                 }
               } catch (e) {
-                devtools.log("Something bad happened");
+                await showErrorDialog(context, e.toString());
               }
             },
             child: const Text("Login"),
