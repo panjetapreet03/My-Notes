@@ -1,6 +1,7 @@
+// ignore_for_file: use_build_context_synchronously
+
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'dart:developer' as devtools show log;
 
 import 'package:mynotes/constants/routes.dart';
 import 'package:mynotes/utilities/show_error_dialog.dart';
@@ -68,24 +69,20 @@ class _RegisterViewState extends State<RegisterView> {
                   email: email,
                   password: password,
                 );
-
-                devtools.log("Account created successfully!");
+                final user = FirebaseAuth.instance.currentUser;
+                await user?.sendEmailVerification();
+                Navigator.of(context).pushNamed(verifyEmailRoute);
               } on FirebaseAuthException catch (e) {
                 if (e.code == 'weak-password') {
                   await showErrorDialog(context, "weak-password");
-                  devtools.log("Password is too weak!");
                 } else if (e.code == "email-already-in-use") {
                   await showErrorDialog(context, "Email already in use!");
-                  devtools.log("Email already in use!");
                 } else if (e.code == "invalid-email") {
                   await showErrorDialog(context, "Invalid Email!");
-                  devtools.log("Invalid Email!");
                 } else {
                   await showErrorDialog(context, "Error: ${e.code}");
-                  devtools.log("Firebase Auth Error: ${e.code}");
                 }
               } catch (e) {
-                devtools.log("Other Error: $e");
                 await showErrorDialog(context, e.toString());
               }
             },
